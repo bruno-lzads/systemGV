@@ -1,0 +1,18 @@
+# Ambiente virtual
+venv/
+.venv/
+
+# Info
+conta.txt
+
+# DB
+db.sqlite3
+
+# Frameworks
+requirements.txt
+
+# Images de exemplo
+static/image/
+
+# Python
+__pycache__/

@@ -1,0 +1,8 @@
+/* GLOBAL STYLES */
+@import "./global/base.css";
+
+
+/* PAGES STYLES */
+@import "./pages/sign_in.css";
+
+/* PARTIALS STYLES */

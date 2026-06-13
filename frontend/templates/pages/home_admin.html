@@ -1,0 +1,23 @@
+{% extends "global/base.html" %}
+
+{% block content %}
+<div class="wh-100 vh-100 d-flex align-items-center justify-content-center">
+    ...
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', carregarDadosHome);
+
+    async function carregarDadosHome() {
+        const response = await fetch("http://127.0.0.1:8000/accounts/home-admin/", {
+            method: "GET",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            }
+        });
+        const dados = await response.json();
+        console.log(dados);
+    }
+</script>
+{% endblock %}
