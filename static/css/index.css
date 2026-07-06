@@ -4,5 +4,7 @@
 
 /* PAGES STYLES */
 @import "./pages/sign_in.css";
+@import "./pages/home_admin.css";
 
 /* PARTIALS STYLES */
+@import "./partials/_sidebar.css";

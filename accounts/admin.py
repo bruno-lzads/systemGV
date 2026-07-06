@@ -7,3 +7,9 @@ class CustomUserAdmin(admin.ModelAdmin):
     list_display = ('id', 'email', 'company', 'is_staff', 'is_active')
     search_fields = ('id', 'email')
     list_filter = ('is_staff', 'is_active', 'company')
+    
+    
+@admin.register(UserProfile)
+class CustomUserAdmin(admin.ModelAdmin):
+    list_display = ('id', 'user', 'full_name', 'phone_number')
+    search_fields = ('id', 'full_name')

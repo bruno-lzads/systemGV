@@ -1,23 +1,20 @@
 {% extends "global/base.html" %}
+{% load static %}
 
 {% block content %}
-<div class="wh-100 vh-100 d-flex align-items-center justify-content-center">
-    ...
+<div class="d-flex">
+    {% include "../partials/_sidebar.html" %}
+    
+    <main class="w-100">
+        {% include "../partials/_topbar.html" %}
+        <div class="grow p-4 bg-light">
+            <h2>Painel Principal</h2>
+            <p>O conteúdo do seu sistema SaaS vai aqui.</p>
+        </div>
+    </main>
 </div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', carregarDadosHome);
+<script src="{% static "js/pages/home.js" %}"></script>
+<script src="{% static "js/partials/_sidebar.js" %}"></script>
 
-    async function carregarDadosHome() {
-        const response = await fetch("http://127.0.0.1:8000/accounts/home-admin/", {
-            method: "GET",
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json"
-            }
-        });
-        const dados = await response.json();
-        console.log(dados);
-    }
-</script>
 {% endblock %}

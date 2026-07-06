@@ -1,0 +1,114 @@
+<nav id="sidebar" class="sidebar bg-dark text-white p-3 vh-100 d-flex flex-column justify-content-between">
+    <div>
+        <div class="sidebar-header d-flex align-items-center justify-content-between mb-4 position-relative">
+            <div class="dropdown">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="rounded-circle" type="button" id="dropdown-profile" data-bs-toggle="dropdown" >
+                        <img src="" alt="" class="rounded-circle" width="45" height="45">
+                    </button>
+
+                    <!-- dropdown profile -->
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-profile">
+                        <li class="text-center"><h6>Minha conta</h6></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="bi bi-person me-2"></i>
+                                Perfil
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="bi bi-image me-2"></i>
+                                Alterar foto
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="bi bi-key me-2"></i>
+                                Alterar senha
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="d-flex flex-column">
+                        <span class="logo-text fw-semibold" id="user-name">
+                            btrunosa
+                        </span>
+                        <span class="logo-text" id="user-group">
+                            btruno
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <button id="sidebar-toggle" class="btn btn-sm btn-outline-light border-0">
+                <i class="bi bi-chevron-left" id="toggle-icon"></i>
+            </button>
+        </div>
+        <hr class="text-secondary">
+
+        <ul class="nav nav-pills flex-column gap-2">
+            <li class="nav-item">
+                <a href="#" class="nav-link active text-white d-flex align-items-center gap-3" data-bs-toggle="tooltip" data-bs-placement="right" title="Dashboard">
+                    <i class="bi bi-speedometer2 fs-5"></i>
+                    <span class="menu-text">Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="" class="nav-link text-white d-flex align-items-center gap-3" data-bs-toggle="tooltip" data-bs-placement="right" title="Atividades">
+                    <i class="bi bi-list-task"></i>
+                    <span class="menu-text">Atividades</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <button class="btn text-white d-flex align-items-center gap-3 tooltip-collapsed" data-bs-toggle="collapse" data-bs-target="#components-collapse" aria-controls="componentsCollapse" data-bs-placement="right" title="Cadastros">
+                    <i class="bi bi-chevron-down toggle-rotate-icon"></i>
+                    <span class="menu-text">Cadastros</span>
+                </button>
+                <div class="collapse" id="components-collapse">
+                    <ul class="list-unstyled fw-normal px-2 pb-1 small">
+                        <li class="nav-item-dropdown position-relative">
+                            <a href="#" class="nav-link text-white d-flex align-items-center gap-3" data-bs-toggle="tooltip" data-bs-placement="right" title="Add atividade">
+                                <i class="bi bi-card-heading"></i>
+                                <span class="menu-text">Atividade</span>
+                            </a>
+                        </li>
+                        <li class="nav-item-dropdown position-relative">
+                            <a href="#" class="nav-link text-white d-flex align-items-center gap-3" data-bs-toggle="tooltip" data-bs-placement="right" title="Add usuário">
+                                <i class="bi bi-person-fill-add"></i>
+                                <span class="menu-text">Usuário</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link text-white d-flex align-items-center gap-3" data-bs-toggle="tooltip" data-bs-placement="right" title="Clientes">
+                    <i class="bi bi-people fs-5"></i>
+                    <span class="menu-text">Time</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="">
+        <hr class="text-secondary">
+        <ul class="nav nav-pills flex-column gap-2">
+            <li class="nav-item">
+                <a href="#" class="nav-link text-white d-flex align-items-center gap-3" data-bs-toggle="tooltip" data-bs-placement="right" title="Configurações">
+                    <i class="bi bi-gear fs-5"></i>
+                    <span class="menu-text">Configurações</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <button class="btn text-white d-flex align-items-center gap-3 tooltip-collapsed" id="btn-logout-user" data-bs-placement="right" title="Sair">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span class="menu-text">Sair</span>
+                </button>
+                {% comment %} <a href="#" class="nav-link text-white d-flex align-items-center gap-3" data-bs-toggle="tooltip" data-bs-placement="right" title="Sair">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span class="menu-text">Sair</span>
+                </a> {% endcomment %}
+            </li>
+        </ul>
+    </div>
+</nav>

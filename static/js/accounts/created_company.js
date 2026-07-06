@@ -8,6 +8,8 @@ async function createdCompany() {
         'password': getValue("id_password"),
         'password_confirm': getValue("id_password_confirm"),
         'name_company': getValue("id_name_company"),
+        'first_name': getValue("id_first_name"),
+        'last_name': getValue("id_last_name")
     };
 
     try {

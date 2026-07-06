@@ -1,8 +1,11 @@
 :root {
+    --background-color: #dbdbdb;
+    --bg-main: #111827;
+    --bg-secondary: #1f2937;
     --primary-color: #4CAF50;
     --secondary-color: #FF5722;
-    --background-color: #dbdbdb;
-    --text-color: #333333;
+    --text-color-main: #fff;
+    --text-color-secondary: #333333;
 }
 
 * {

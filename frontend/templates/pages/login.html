@@ -59,7 +59,7 @@
                     const result = await response.json();
                     mostrarMensagem(`Redirecionando ${result.user.email}...`, 'success');
 
-                    console.log('Dados do perfil', result.user);
+                    // console.log('Dados do perfil', result.user);
 
                     localStorage.setItem("user_role", result.user.groups[0] || "User comum");
 

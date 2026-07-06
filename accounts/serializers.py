@@ -1,16 +1,19 @@
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.serializers import (TokenObtainPairSerializer, TokenRefreshSerializer)
 from django.contrib.auth.password_validation import validate_password
 from django.db import transaction # Para garantir a atomicidade da operação de criação do usuário e da empresa
 from django.core.exceptions import ValidationError
 from django.contrib.auth.models import Group
+from django.conf import settings
 
-from .models import CustomUser, Company
+from .models import CustomUser, Company, UserProfile
 
 
 class CreateCompanySerializer(serializers.ModelSerializer):
     # Validações adicionais para os campos
+    first_name = serializers.CharField(write_only=True)
+    last_name = serializers.CharField(write_only=True)
     name_company = serializers.CharField(write_only=True, required=True, 
                                         validators=[UniqueValidator(queryset=Company.objects.all(), 
                                                                     message="Este nome de empresa já está em uso.")])
@@ -19,7 +22,7 @@ class CreateCompanySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CustomUser
-        fields = ['email', 'password', 'password_confirm', 'name_company']
+        fields = ['email', 'password', 'password_confirm', 'name_company', 'first_name', 'last_name']
         # extra_kwargs = {'password': {'write_only': True}}
         
     def validate(self, attrs):
@@ -42,12 +45,23 @@ class CreateCompanySerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"password": list(e.messages)})
         
         return attrs
+    
+    def validate_first_name(self, value):
+        return value.strip().title()
+    
+    def validate_last_name(self, value):
+        return value.strip().title()
+    
+    def validate_name_company(self, value):
+        return value.strip()
         
         
     @transaction.atomic # Garante que a criação do usuário e da empresa seja atômica, ou seja, ou ambos são criados com sucesso ou nenhum é criado em caso de erro    
     def create(self, validated_data):
         validated_data.pop('password_confirm')  # Remove o campo de confirmação de senha, pois não é necessário para criar o usuário
         created_company = validated_data.pop('name_company')
+        first_name = validated_data.pop('first_name')
+        last_name = validated_data.pop('last_name')
         
         new_company = Company.objects.create(name_company=created_company)
         
@@ -55,6 +69,11 @@ class CreateCompanySerializer(serializers.ModelSerializer):
             email=validated_data['email'],
             password=validated_data['password'],
             company=new_company
+        )
+        
+        UserProfile.objects.create(
+            user=user,
+            full_name=f'{first_name} {last_name}'
         )
         
         # Adiciona o usuário ao grupo "Company Users"
@@ -94,3 +113,29 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         }
         
         return data
+
+
+class CookieTokenRefreshSerializer(TokenRefreshSerializer):
+    refresh = None
+    
+    def validate(self, attrs):
+        attrs['refresh'] = self.context['request'].COOKIES.get(
+            settings.SIMPLE_JWT['AUTH_COOKIE_REFRESH']
+        )
+
+        return super().validate(attrs)
+
+
+class UserProfileSerializer(serializers.ModelSerializer):
+    
+    first_name = serializers.CharField(write_only=True)
+    last_name = serializers.CharField(write_only=True)
+    
+    class Meta:
+        model = UserProfile
+        fields = ['full_name', 'phone_number', 'photo',]
+        
+    def validate(self, attrs):
+        # validando full_name
+        if attrs['first_name'] == attrs['last_name']:
+            raise serializers.ValidationError({"last_name": "O sobrenome não pode ser o mesmo que o nome"})

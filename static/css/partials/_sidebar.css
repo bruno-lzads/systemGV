@@ -1,0 +1,81 @@
+/* Configurações Globais da Sidebar */
+.sidebar {
+    width: 16rem;
+    min-width: 16rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1000;
+    border-radius: 0 1.5rem 0 0;
+}
+
+/* Estado Colapsado (Fechado) */
+.sidebar.collapsed {
+    width: 5rem;
+    min-width: 5rem;
+}
+
+/* Alinhamento dos itens quando fechado */
+.sidebar.collapsed .nav-item a {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.sidebar .nav-item:hover,
+.sidebar.collapsed .nav-item:hover {
+    border-radius: 0.4rem; 
+    background: #495057;
+}
+
+.sidebar.collapsed .nav-item-dropdown a i {
+    position: absolute;
+    transform: translateX(-50%);
+    left: 50%;
+}
+
+.sidebar .nav-item-dropdown:hover,
+.sidebar.collapsed .nav-item-dropdown:hover {
+    border-radius: 0.4rem; 
+    background: #373c42;
+}
+
+/* Esconder textos e logos suavemente */
+.sidebar.collapsed .menu-text,
+.sidebar.collapsed .logo-text {
+    opacity: 0;
+    max-width: 0;
+    display: inline-block;
+    overflow: hidden;
+    transition: opacity 0.2s ease;
+}
+
+.sidebar.collapsed #sidebar-toggle {
+    background-color: #212529;
+    border-radius: 50%;
+    position: absolute;
+    right: -63%;
+}
+
+/* Ajustes de transição para exibição do texto */
+.menu-text, .logo-text {
+    opacity: 1;
+    max-width: 12.5rem;
+    transition: opacity 0.3s ease, max-width 0.3s ease;
+    white-space: nowrap;
+}
+
+/* Customização leve dos tooltips do Bootstrap para combinar com o tema dark */
+.custom-tooltip .tooltip-inner {
+    background-color: #212529;
+    color: #fff;
+    border: 1px solid #495057;
+    padding: 0.4rem 0.8rem;
+}
+
+/* Girando icon collapse */
+.toggle-rotate-icon {
+    transition: transform .5s;
+}
+
+button[aria-expanded="true"] .toggle-rotate-icon {
+    transform: rotate(-180deg);
+}
