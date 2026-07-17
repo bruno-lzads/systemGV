@@ -1,0 +1,80 @@
+.avatar{
+    width:220px;
+    height:220px;
+
+    border-radius:50%;
+
+    overflow:hidden;
+    flex-shrink: 0;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:#4f46e5;
+
+    color:white;
+
+    font-size:72px;
+
+    font-weight:600;
+}
+
+.avatar img{
+
+    width:100%;
+    height:100%;
+
+    object-fit:cover;
+}
+
+.avatar-initials{
+
+    text-transform:uppercase;
+
+    user-select:none;
+}
+
+/* Avatar pequeno (ex: sidebar) */
+.avatar-sm {
+    width: 45px;
+    height: 45px;
+    font-size: 1.1rem;
+}
+
+/* Conteúdo interno do avatar (foto ou iniciais), preenche o container .avatar */
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    user-select: none;
+}
+
+/* Wrapper para permitir o botão de edição sobreposto (estilo GitHub) */
+.avatar-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.avatar-wrapper .avatar-edit-btn {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 0.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}

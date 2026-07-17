@@ -8,6 +8,7 @@ from django.contrib.auth.models import Group
 from django.conf import settings
 
 from .models import CustomUser, Company, UserProfile
+from .roles import Roles
 
 
 class CreateCompanySerializer(serializers.ModelSerializer):
@@ -83,6 +84,77 @@ class CreateCompanySerializer(serializers.ModelSerializer):
         return user
 
 
+class CreateUserSerializer(serializers.ModelSerializer):
+    # Validações adicionais para os campos
+    first_name = serializers.CharField(write_only=True)
+    last_name = serializers.CharField(write_only=True)
+    email = serializers.EmailField(required=True, validators=[UniqueValidator(queryset=CustomUser.objects.all(), message="Este e-mail já está em uso.")])
+    password = serializers.CharField(write_only=True)
+    password_confirm = serializers.CharField(write_only=True, required=True)
+    # Restrito aos grupos de papéis conhecidos pelo sistema de permissões
+    group = serializers.PrimaryKeyRelatedField(
+        queryset=Group.objects.filter(name__in=[Roles.ADMIN, Roles.ACTIVE_USER, Roles.CLIENTE]),
+        write_only=True,
+    )
+
+    class Meta:
+        model = CustomUser
+        fields = ['email', 'password', 'password_confirm', 'first_name', 'last_name', 'group']
+
+    def validate(self, attrs):
+        # Valida se as senhas coincidem
+        if attrs['password'] != attrs['password_confirm']:
+            raise serializers.ValidationError({"password_confirm": "As senhas não coincidem."})
+
+        # Valida se a senha é igual ao e-mail
+        if attrs['password'] == attrs['email']:
+            raise serializers.ValidationError({"password": "A senha não pode ser igual ao e-mail."})
+
+        # Valida o comprimento mínimo da senha
+        if len(attrs['password']) < 8:
+            raise serializers.ValidationError({"password": "A senha deve conter pelo menos 8 caracteres."})
+
+        # Valida a senha usando as validações do Django
+        try:
+            validate_password(attrs['password'])
+        except ValidationError as e:
+            raise serializers.ValidationError({"password": list(e.messages)})
+
+        return attrs
+
+    def validate_first_name(self, value):
+        return value.strip().title()
+
+    def validate_last_name(self, value):
+        return value.strip().title()
+
+    @transaction.atomic
+    def create(self, validated_data):
+        validated_data.pop('password_confirm')  # Remove o campo de confirmação de senha, pois não é necessário para criar o usuário
+        group = validated_data.pop('group')
+        first_name = validated_data.pop('first_name')
+        last_name = validated_data.pop('last_name')
+
+        # A empresa nunca vem do cliente: é sempre a do usuário autenticado que está cadastrando,
+        # evitando que alguém associe o novo usuário a outra empresa manipulando o payload.
+        company = self.context['request'].user.company
+
+        user = CustomUser.objects.create_user(
+            email=validated_data['email'],
+            password=validated_data['password'],
+            company=company,
+        )
+
+        UserProfile.objects.create(
+            user=user,
+            full_name=f'{first_name} {last_name}'
+        )
+
+        user.groups.add(group)
+
+        return user
+
+
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod # Sobrescreve o método get_token para adicionar informações personalizadas ao token JWT
     def get_token(cls, user):
@@ -128,14 +200,12 @@ class CookieTokenRefreshSerializer(TokenRefreshSerializer):
 
 class UserProfileSerializer(serializers.ModelSerializer):
     
-    first_name = serializers.CharField(write_only=True)
-    last_name = serializers.CharField(write_only=True)
+    email = serializers.EmailField(source="user.email", read_only=True)
+    company = serializers.CharField(source="user.company.name_company", read_only=True)
     
     class Meta:
         model = UserProfile
-        fields = ['full_name', 'phone_number', 'photo',]
+        fields = ['full_name', 'phone_number', 'photo', 'job_title', 'bio', 'department', 'birth_date', 'email', 'company']
         
-    def validate(self, attrs):
-        # validando full_name
-        if attrs['first_name'] == attrs['last_name']:
-            raise serializers.ValidationError({"last_name": "O sobrenome não pode ser o mesmo que o nome"})
+    def validate_full_name(self, value):
+        return value.strip().title()

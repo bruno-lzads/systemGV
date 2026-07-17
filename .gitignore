@@ -2,14 +2,14 @@
 venv/
 .venv/
 
+# Variáveis de ambiente
+.env
+
 # Info
 conta.txt
 
 # DB
 db.sqlite3
-
-# Frameworks
-requirements.txt
 
 # Images de exemplo
 static/image/

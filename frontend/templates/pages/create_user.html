@@ -1,0 +1,43 @@
+{% extends "global/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="d-flex">
+    {% include "../partials/_sidebar.html" %}
+
+    <main class="w-100">
+        {% comment %} {% include "../partials/_pagebar.html" %} {% endcomment %}
+        <div class="p-4">
+            <div class="card shadow-lg">
+                <div class="card-header">
+                    <h4 class="text-center text-muted">Cadastrar Usuário</h4>
+                </div>
+                <div class="card-body">
+                    <form action="" id="form-create-user" autocomplete="off" novalidate>
+                        <div class="row">
+                            {% for field in form %}
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+                                    {{ field }}
+
+                                    {% if field.errors %}
+                                        <div class="text-danger small">
+                                            {{ field.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="text-center border-top">
+                            <button type="submit" class="btn btn-primary w-25 my-3">Cadastrar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="{% static "js/pages/create_user.js" %}"></script>
+{% endblock %}

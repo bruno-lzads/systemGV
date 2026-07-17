@@ -10,6 +10,6 @@ class CustomUserAdmin(admin.ModelAdmin):
     
     
 @admin.register(UserProfile)
-class CustomUserAdmin(admin.ModelAdmin):
+class UserProfileAdmin(admin.ModelAdmin):
     list_display = ('id', 'user', 'full_name', 'phone_number')
     search_fields = ('id', 'full_name')

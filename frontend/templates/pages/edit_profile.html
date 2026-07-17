@@ -1,0 +1,99 @@
+{% extends "global/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="d-flex">
+    {% include "../partials/_sidebar.html" %}
+    
+    <main class="w-100">
+        <div class="p-4">
+            <div class="card shadow-lg">
+                <div class="card-header">
+                    <h4 class="text-center text-muted">Meu Perfil</h4>
+                </div>
+                <div class="card-body">
+                    <form action="" id="edit-profile-personal" autocomplete="off">
+                        <div class="d-flex justify-content-between">
+                            <div class="w-50 row">
+                                {% for field in form %}
+                                    {% if field.name != 'photo' %}
+                                        <div class="mx-auto w-75 mb-3">
+                                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    
+                                            {% if field.name == 'phone_number' %}
+                                                <div class="input-group">
+                                                    <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                                                    {{ field }}
+                                                </div>
+                                            {% elif field.name == 'birth_date' %}
+                                                <div class="input-group">
+                                                    <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+                                                    {{ field }}
+                                                </div>
+                                            {% else %}
+                                                {{ field }}
+                                            {% endif %}
+    
+                                            {% if field.errors %}
+                                                <div class="text-danger small">
+                                                    {{ field.errors }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <div class="w-50 d-flex flex-column align-items-center">
+                                <div class="avatar-wrapper">
+                                    <div class="avatar" id="profile-avatar">
+                                        {% if request.user.profile.photo %}
+                                            <img
+                                                src="{{ request.user.profile.photo.url }}"
+                                                class="avatar-img">
+                                        {% elif request.user.profile.initials %}
+                                            <div class="avatar-img avatar-placeholder" style="background-color: {{ request.user.profile.avatar_color }};">
+                                                {{ request.user.profile.initials }}
+                                            </div>
+                                        {% else %}
+                                            <div class="avatar-img avatar-placeholder" style="background-color: #6b7280;">
+                                                <i class="bi bi-person-fill"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <!-- Dropdown estilo GitHub: ícone de edição sobreposto ao avatar -->
+                                    <div class="dropdown">
+                                        <button class="btn btn-dark avatar-edit-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Editar foto">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </button>
+    
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <button class="dropdown-item" type="button" id="uploadPhoto">
+                                                    Upload
+                                                </button>
+                                            </li>
+                                            <li>
+                                                <button class="dropdown-item text-danger" type="button" id="removePhoto">
+                                                    Remove
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    {{ form.photo }}
+                                </div>
+                                {% comment %} <small class="text-muted mt-2">PNG ou JPG. Recomendado 400x400px.</small> {% endcomment %}
+                            </div>
+                        </div>
+                        <div class="text-center border-top">
+                            <button type="submit" class="btn btn-primary w-25 my-3">Salvar Alterações</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="{% static "js/pages/profile_personal.js" %}"></script>
+
+{% endblock %}

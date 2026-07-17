@@ -1,87 +1,75 @@
-document.addEventListener("DOMContentLoaded", function () {
+const SIDEBAR_COLLAPSED_KEY = "sidebar-collapsed";
+
+document.addEventListener("DOMContentLoaded", () => {
+    setupSidebarToggle();
+    setupLogout();
+});
+
+function setupSidebarToggle() {
     const sidebar = document.getElementById("sidebar");
     const toggleBtn = document.getElementById("sidebar-toggle");
     const toggleIcon = document.getElementById("toggle-icon");
 
-    const tooltipCollapsedTriggerList = document.querySelectorAll('.tooltip-collapsed')
+    // Páginas sem sidebar (ex: login, cadastro) não têm esses elementos.
+    if (!sidebar || !toggleBtn || !toggleIcon) return;
 
-    
-    // Seleciona todos os elementos com gatilho de tooltip
+    // Gatilhos de tooltip "normais" (nav-links) e os que usam data-bs-toggle="collapse"
+    // (ex: Cadastros, Sair), que também precisam de tooltip quando a sidebar fecha.
     const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    const tooltipCollapsedTriggerList = document.querySelectorAll('.tooltip-collapsed');
 
-
-
-    tooltipTriggerList.forEach(item => {
-        item.addEventListener("click", () =>{
-            tooltipTriggerList.forEach(i => i.classList.remove('active'));
-            item.classList.add('active');
-        });
-    });
-    
-    // Inicializa os tooltips do Bootstrap
-    const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => {
-        return new bootstrap.Tooltip(tooltipTriggerEl, {
-            customClass: 'custom-tooltip',
-            trigger: 'hover'
+    tooltipTriggerList.forEach((item) => {
+        item.addEventListener("click", () => {
+            tooltipTriggerList.forEach((i) => i.classList.remove("active"));
+            item.classList.add("active");
         });
     });
 
-    // Inicializa os tooltips do Bootstrap para botões com collapse
-    const tooltipCollapsedList = [...tooltipCollapsedTriggerList].map(tooltipTriggerEl => {
-        return new bootstrap.Tooltip(tooltipTriggerEl, {
-            customClass: 'custom-tooltip',
-            trigger: 'hover'
-        });
-    });
+    const allTooltips = [
+        ...[...tooltipTriggerList].map((el) => new bootstrap.Tooltip(el, { customClass: "custom-tooltip", trigger: "hover" })),
+        ...[...tooltipCollapsedTriggerList].map((el) => new bootstrap.Tooltip(el, { customClass: "custom-tooltip", trigger: "hover" })),
+    ];
 
-    // Função para ligar/desligar tooltips dependendo do estado da sidebar
     function toggleTooltips(isCollapsed) {
-        tooltipList.forEach(tooltip => {
+        allTooltips.forEach((tooltip) => {
             if (isCollapsed) {
-                tooltip.enable(); // Ativa os tooltips se estiver fechada
+                tooltip.enable(); // Sidebar fechada: só ícones, então o tooltip explica cada item
             } else {
-                tooltip.disable(); // Desativa os tooltips se estiver aberta
-                tooltip.hide();    // Força o fechamento caso algum esteja aberto
-            }
-        });
-        tooltipCollapsedList.forEach(tooltip => {
-            if (isCollapsed) {
-                tooltip.enable(); // Ativa os tooltips se estiver fechada
-            } else {
-                tooltip.disable(); // Desativa os tooltips se estiver aberta
-                tooltip.hide();    // Força o fechamento caso algum esteja aberto
+                tooltip.disable(); // Sidebar aberta: o texto já é visível, tooltip não é necessário
+                tooltip.hide();
             }
         });
     }
 
-    // Inicialização padrão: Sidebar aberta, então tooltips começam desativados
-    toggleTooltips(sidebar.classList.contains("collapsed"));
+    function setCollapsed(isCollapsed) {
+        sidebar.classList.toggle("collapsed", isCollapsed);
+        toggleIcon.classList.toggle("bi-chevron-left", !isCollapsed);
+        toggleIcon.classList.toggle("bi-chevron-right", isCollapsed);
+        toggleTooltips(isCollapsed);
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, isCollapsed ? "1" : "0");
+    }
 
-    // Evento de clique no botão de fechar/abrir
-    toggleBtn.addEventListener("click", function () {
-        sidebar.classList.toggle("collapsed");
-        
-        // Altera o ícone da seta
-        if (sidebar.classList.contains("collapsed")) {
-            toggleIcon.classList.replace("bi-chevron-left", "bi-chevron-right");
-            toggleTooltips(true);
-        } else {
-            toggleIcon.classList.replace("bi-chevron-right", "bi-chevron-left");
-            toggleTooltips(false);
-        }
+    // Mantém o estado (aberta/fechada) entre navegações, já que cada página é um load completo.
+    setCollapsed(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1");
+
+    toggleBtn.addEventListener("click", () => {
+        setCollapsed(!sidebar.classList.contains("collapsed"));
     });
+}
 
-});
+function setupLogout() {
+    const btnLogout = document.getElementById("btn-logout-user");
+    if (!btnLogout) return;
 
-const btnLogout = document.getElementById('btn-logout-user').addEventListener("click", logout);
+    btnLogout.addEventListener("click", logout);
+}
 
 async function logout() {
     try {
-        const response = await fetch("http://127.0.0.1:8000/accounts/auth/logout/", {
-        method: "POST",
-        credentials: "include",
-    });
-
+        await fetch("/accounts/auth/logout/", {
+            method: "POST",
+            credentials: "include",
+        });
     } finally {
         window.location.href = "/";
     }

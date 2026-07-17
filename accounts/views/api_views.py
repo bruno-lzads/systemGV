@@ -1,21 +1,31 @@
-from rest_framework.viewsets import ModelViewSet
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
-from rest_framework.generics import CreateAPIView
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.generics import CreateAPIView, RetrieveUpdateAPIView
 from rest_framework_simplejwt.views import (TokenObtainPairView, TokenRefreshView)
 from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
+from rest_framework_simplejwt.exceptions import TokenError
 from django.conf import settings
 
-from ..permissions import IsAdminOrEncarregadoReadOnly
-from ..serializers import *
+from ..permissions import IsAdminOrOwner, IsCompanyAdmin
+from ..serializers import (
+    CreateCompanySerializer,
+    CreateUserSerializer,
+    CustomTokenObtainPairSerializer,
+    CookieTokenRefreshSerializer,
+    UserProfileSerializer,
+)
 
 
 class CreateCompanyViewSet(CreateAPIView):
     serializer_class = CreateCompanySerializer
     permission_classes = [AllowAny]  # Permite acesso a qualquer usuário, autenticado ou não
+
+
+class CreateUserViewSet(CreateAPIView):
+    serializer_class = CreateUserSerializer
+    permission_classes = [IsCompanyAdmin]  # Somente administradores da empresa podem cadastrar novos usuários
 
 
 class LoginCookieView(TokenObtainPairView):
@@ -116,7 +126,7 @@ class LogoutCookieView(APIView):
             try:
                 token = RefreshToken(refresh_token)
                 token.blacklist()  # Adiciona o token à blacklist do banco de dados (Invalidação real no servidor)
-            except (TokenError, Exception): 
+            except TokenError:
                 pass # Caso o token seja inválido ou já tenha sido invalidado, apenas ignore
             
         # Prepara a resposta de logout e limpa os cookies do navegador
@@ -128,7 +138,7 @@ class LogoutCookieView(APIView):
 
 
 class HomeAdminView(APIView):
-    permission_classes = [IsAdminOrEncarregadoReadOnly]  # Somente usuários com permissão de admin podem acessar esta view
+    permission_classes = [IsAdminOrOwner]
     
     def get(self, request, *args, **kwargs):
         user = request.user
@@ -137,3 +147,12 @@ class HomeAdminView(APIView):
             "company": user.company.name_company if user.company else None,
             "groups": list(user.groups.values_list('name', flat=True)),
         }, status=status.HTTP_200_OK)
+
+
+class UserProfileView(RetrieveUpdateAPIView):
+    serializer_class = UserProfileSerializer
+    permission_classes = [IsAuthenticated]
+    
+    def get_object(self):
+        user = self.request.user
+        return user.profile
